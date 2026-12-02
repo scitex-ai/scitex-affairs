@@ -23,6 +23,7 @@ classifiers = [
 dependencies = [
   "click>=8.1",
   "Django>=5.1",
+  "markdown-it-py>=3.0",
   "pandas>=2.2",
   "PyYAML>=6.0",
   "scitex-app>=0.10.0",
@@ -33,6 +34,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+governance = [
+  "scitex-msword>=0.3.2",
+]
 dev = [
   "build>=1.2",
   "pytest>=8.3",

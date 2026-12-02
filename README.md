@@ -83,43 +83,27 @@ customers or subscriptions are `stock` measures; projects and usage totals are
 `flow` measures. The engine integrates daily values into monthly results
 before fiscal-quarter or fiscal-year aggregation.
 
-## Publishing Governance Policies
+## Governance Documents as Text
 
-Keep organization-specific documents in an external repository or a private
-deployment directory. A website can load its approved Markdown with the
-governance provider. The shared SciTeX local-state resolver looks for
-`.scitex/affairs/governance/publications.yaml` in the current project, then
-`$SCITEX_DIR/affairs/governance/publications.yaml` (usually under
-`~/.scitex`). For a user installation, link your private governance directory
-to `~/.scitex/affairs/governance`.
+Keep each policy as a Markdown file with YAML front matter (id, title,
+category, version, status, visibility, owner, review cycle, implementation
+status, approval and effective dates). A `governance.yaml` next to them sets
+the categories, labels and Word styles. The package holds no organization
+content; it reads `--root`, or `.scitex/affairs/governance` in the current
+project, then `$SCITEX_DIR/affairs/governance`.
 
 ```bash
-scitex-affairs governance export
+scitex-affairs governance validate
+scitex-affairs governance list --json
+scitex-affairs governance build --docx out/handbook.docx --pdf out --bundle out/web
 ```
 
-Set `SCITEX_AFFAIRS_GOVERNANCE_MANIFEST` or pass an explicit manifest path
-to use a different setup.
-
-```python
-from scitex_affairs.governance import load_public_policies
-
-policies = load_public_policies("/path/to/publications.yaml")
-```
-
-```yaml
-schema_version: 1
-publications:
-  - slug: research-integrity
-    language: en
-    title: Research Integrity Policy
-    approved_on: 2026-01-15
-```
-
-This entry reads `public/research-integrity.en.md` next to the manifest.
-Each result contains the slug, language, title, approval date, and Markdown.
-The order follows the manifest. Use `publications: []` before the first
-publication. For a web deployment, supply the manifest and the listed
-Markdown files.
+- `--docx` assembles the handbook with scitex-msword
+  (`pip install 'scitex-affairs[governance]'`), optionally on a styled template.
+- `--pdf` renders the built `.docx` with headless LibreOffice, for viewing only.
+- `--bundle` writes a static directory (`index.json` plus one Markdown file per
+  document that is both `active` and `public`). A website reads these files
+  directly and needs no dependency on this package.
 
 ## Prices in Another Currency
 

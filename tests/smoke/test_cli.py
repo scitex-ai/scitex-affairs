@@ -33,39 +33,36 @@ def test_module_cli_validates_example_configuration():
 
 
 @pytest.mark.smoke
-def test_governance_export_uses_scitex_user_directory(tmp_path):
-    """The CLI loads publications from the configured SciTeX user root."""
+def test_governance_list_uses_scitex_user_directory(tmp_path):
+    """The CLI reads governance text files from the SciTeX user root."""
     # Arrange
-    root = tmp_path / "scitex"
-    governance = root / "affairs" / "governance"
-    public = governance / "public"
-    public.mkdir(parents=True)
-    (governance / "publications.yaml").write_text(
+    governance = tmp_path / "scitex" / "affairs" / "governance"
+    (governance / "policies").mkdir(parents=True)
+    (governance / "governance.yaml").write_text(
         "schema_version: 1\n"
-        "publications:\n"
-        "  - slug: quality\n"
-        "    language: en\n"
-        "    title: Quality policy\n"
-        "    approved_on: 2026-01-15\n",
+        "title: Example\n"
+        "language: en\n"
+        "documents: [policies]\n"
+        "categories: [{code: QMS, title: Quality}]\n"
+        "docx:\n"
+        "  styles: {kicker: Normal, title: Title, subtitle: Subtitle,\n"
+        "    category: Heading 1, document: Heading 2, meta: Normal,\n"
+        "    section: Heading 3, body: Normal, toc_category: Normal,\n"
+        "    toc_entry: Normal}\n",
         encoding="utf-8",
     )
-    (public / "quality.en.md").write_text("# Quality policy\n", encoding="utf-8")
-    env = dict(os.environ, SCITEX_DIR=str(root))
-    env.pop("SCITEX_AFFAIRS_GOVERNANCE_MANIFEST", None)
-    command = [sys.executable, "-m", "scitex_affairs", "governance", "export"]
-
+    (governance / "policies" / "QMS-001.md").write_text(
+        "---\nid: QMS-001\ntitle: Quality policy\nkind: policy\n"
+        "category: QMS\nversion: 1\nstatus: draft\nvisibility: internal\n"
+        "owner: CEO\nreview_cycle: annual\nimplementation: planned\n---\n\n"
+        "## Article 1\n\nText.\n",
+        encoding="utf-8",
+    )
+    env = dict(os.environ, SCITEX_DIR=str(tmp_path / "scitex"))
+    command = [sys.executable, "-m", "scitex_affairs", "governance", "list", "--json"]
     # Act
     completed = subprocess.run(
         command, cwd=tmp_path, env=env, check=True, capture_output=True, text=True
     )
-
     # Assert
-    assert json.loads(completed.stdout) == [
-        {
-            "slug": "quality",
-            "language": "en",
-            "title": "Quality policy",
-            "approved_on": "2026-01-15",
-            "markdown": "# Quality policy\n",
-        }
-    ]
+    assert [r["id"] for r in json.loads(completed.stdout)] == ["QMS-001"]
