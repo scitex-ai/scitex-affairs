@@ -35,7 +35,7 @@ dependencies = [
 
 [project.optional-dependencies]
 governance = [
-  "scitex-msword>=0.3.2",
+  "scitex-msword>0.3.3",  # page breaks, block styles, template page setup (scitex-msword#44)
 ]
 dev = [
   "build>=1.2",
