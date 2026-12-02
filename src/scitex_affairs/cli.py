@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import asdict
 from pathlib import Path
 
 import click
@@ -13,6 +14,7 @@ from .actuals import actuals_frame, open_actuals_store, record_actual
 from .config import ConfigError, load_config, resolve_config_path
 from .describe import catalog_frame, summarize
 from .fx import disclosure
+from .governance import MANIFEST_ENV, load_public_policies
 from .plot import plot_financials, save_figure
 from .render import render_frame, write_frame
 from .scenario import monthly_report
@@ -97,6 +99,33 @@ def config_validate(config_path: str | None) -> None:
         f"OK: {config.organization}; {len(config.catalog)} catalog items; "
         f"{len(config.scenarios)} optional scenarios"
     )
+
+
+@main.group("governance")
+def governance_group() -> None:
+    """Read approved governance publications."""
+
+
+@governance_group.command("export")
+@click.option(
+    "--manifest",
+    type=click.Path(dir_okay=False, path_type=Path),
+    help=(
+        f"Publication manifest. Defaults to ${MANIFEST_ENV}, then "
+        "$SCITEX_DIR/affairs/governance/publications.yaml."
+    ),
+)
+def governance_export(manifest: Path | None) -> None:
+    """Export approved Markdown and metadata as a JSON array."""
+    try:
+        policies = load_public_policies(manifest)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from exc
+    records = [
+        dict(asdict(policy), approved_on=policy.approved_on.isoformat())
+        for policy in policies
+    ]
+    click.echo(json.dumps(records, ensure_ascii=False))
 
 
 @main.group("catalog")
