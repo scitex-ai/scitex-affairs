@@ -6,6 +6,17 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-09
+
+### Added
+
+- Reusable public procurement, business contest and presentation revision workflows.
+- Deck revision evidence reporting and coverage for the evidence script.
+
+### Changed
+
+- Promote through an ordinary pull request. Validate the reviewed branch and tag with the same SIF release tests and build before explicitly dispatching PyPI publication from main.
+
 ## [0.2.0] - 2026-11-16
 
 - Prices in another currency: `price.currency` plus `fx.provider`; `monthly_report()` converts into `config.currency` at a live rate from ExchangeRate-API (`open.er-api.com`, the source scitex.ai uses) and records `price_currency`, `fx_rate`, `fx_as_of`, `fx_source` on converted rows.
