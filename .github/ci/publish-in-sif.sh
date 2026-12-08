@@ -21,7 +21,8 @@
 #
 # REQUIRES a Trusted Publisher to already be configured on PyPI for
 # (project=scitex-affairs, owner=scitex-ai, repo=scitex-affairs,
-#  workflow=release.yml, environment=pypi). This is a ONE-TIME, PyPI-side
+#  workflow=pypi-publish-and-github-release-on-tag.yml, environment=pypi).
+# This is a ONE-TIME, PyPI-side
 # (pypi.org/manage/) operator action — NOT something this script, or any CI
 # job, can self-configure. If it is not yet registered, mint-token below
 # returns an empty token and this script fails loud with PyPI's raw error body.
