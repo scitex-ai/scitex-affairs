@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+    <img src="docs/scitex-icon-navy-inverted.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -127,6 +127,11 @@ formulas.
 3. SciTeX App: the thin `scitex_affairs._django` standalone/Hub adapter.
 4. Skills: packaged only under `src/scitex_affairs/_skills/scitex-affairs/`.
 
+The skill includes reusable procurement screening, business contest preparation,
+and presentation revision workflows. Company qualifications, templates, private
+feedback, financial records, and submission evidence stay in the user's private
+workspace. The package contains methods and tools, not an applicant profile.
+
 ## PostgreSQL Actuals
 
 `scitex_affairs.actuals` registers the `affairs_actuals` plugin with
@@ -160,7 +165,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and
 
 `scitex-affairs` is part of [SciTeX](https://scitex.ai).
 
-> Four Freedoms for Research
+> Four Freedoms for Scientific Research
 >
 > 0. The freedom to **run** your research anywhere — your machine, your terms.
 > 1. The freedom to **study** how every step works — from raw data to final manuscript.
