@@ -1,8 +1,11 @@
 name: release
 
-# A tag push or manual qualification validates and builds distributions.
-# Promote source through the ordinary main PR before dispatching publication
-# from main with that tag. Keep the registered PyPI workflow filename and environment.
+# A version tag pushed on a commit already promoted to main publishes: the
+# tag must be a main commit, match the package version, and pass every test
+# and build gate below before the OIDC trusted-publishing job runs.
+# workflow_dispatch from main with publish=true re-runs the release of an
+# existing tag; publish=false only qualifies a branch and never publishes.
+# Keep the registered PyPI workflow filename and environment.
 # Python and Twine run inside the byte-verified CI SIF on an admitted company
 # runner. CI_RUNS_ON and SCITEX_CI_* select the qualified host and image.
 
@@ -155,20 +158,11 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
 
-  authorize-publication:
-    needs: resolve
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Confirm manual publication from main
-        env:
-          PUBLISH_REQUESTED: ${{ inputs.publish }}
-        run: test "$GITHUB_EVENT_NAME" = workflow_dispatch && test "$GITHUB_REF" = refs/heads/main && test "$PUBLISH_REQUESTED" = true
-
   publish:
-    needs: [resolve, runner-admission, require-release-admission, build, authorize-publication]
-    if: ${{ needs.runner-admission.outputs.native_authorized == 'true' }}
+    needs: [resolve, runner-admission, require-release-admission, build]
+    # A tag push publishes; a dispatch publishes only with publish=true (resolve
+    # already required main for it). publish=false only qualifies a branch.
+    if: ${{ needs.runner-admission.outputs.native_authorized == 'true' && (github.event_name == 'push' || inputs.publish) }}
     runs-on: ${{ fromJSON(needs.runner-admission.outputs.runs_on) }}
     environment:
       name: pypi
