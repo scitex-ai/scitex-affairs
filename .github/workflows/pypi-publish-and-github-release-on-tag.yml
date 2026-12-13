@@ -158,11 +158,23 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
 
+  # A tag push publishes; a dispatch publishes only with publish=true (resolve
+  # already required main and the tag for it). publish=false only qualifies a
+  # branch, so this job is skipped and publish with it.
+  publication-requested:
+    needs: resolve
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Confirm a tag push or an explicit publish dispatch
+        env:
+          PUBLISH_REQUESTED: ${{ inputs.publish }}
+        run: test "$GITHUB_EVENT_NAME" = push || test "$PUBLISH_REQUESTED" = true
+
   publish:
-    needs: [resolve, runner-admission, require-release-admission, build]
-    # A tag push publishes; a dispatch publishes only with publish=true (resolve
-    # already required main for it). publish=false only qualifies a branch.
-    if: ${{ needs.runner-admission.outputs.native_authorized == 'true' && (github.event_name == 'push' || inputs.publish) }}
+    needs: [resolve, runner-admission, require-release-admission, build, publication-requested]
+    if: ${{ needs.runner-admission.outputs.native_authorized == 'true' }}
     runs-on: ${{ fromJSON(needs.runner-admission.outputs.runs_on) }}
     environment:
       name: pypi
