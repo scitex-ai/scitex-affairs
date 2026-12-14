@@ -13,6 +13,13 @@ from .actuals import actuals_frame, open_actuals_store, record_actual
 from .config import ConfigError, load_config, resolve_config_path
 from .describe import catalog_frame, summarize
 from .fx import disclosure
+from .governance import (
+    build_bundle,
+    build_docx,
+    build_pdf,
+    handbook_blocks,
+    load_governance,
+)
 from .plot import plot_financials, save_figure
 from .render import render_frame, write_frame
 from .scenario import monthly_report
@@ -97,6 +104,105 @@ def config_validate(config_path: str | None) -> None:
         f"OK: {config.organization}; {len(config.catalog)} catalog items; "
         f"{len(config.scenarios)} optional scenarios"
     )
+
+
+@main.group("governance")
+def governance_group() -> None:
+    """Validate governance text files and build Word, PDF and web outputs."""
+
+
+def _root_option(function):
+    return click.option(
+        "--root",
+        type=click.Path(file_okay=False, path_type=Path),
+        help=(
+            "Governance source directory. Defaults to "
+            ".scitex/affairs/governance, then $SCITEX_DIR/affairs/governance."
+        ),
+    )(function)
+
+
+def _load_governance(root: Path | None):
+    try:
+        return load_governance(root)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+
+@governance_group.command("validate")
+@_root_option
+def governance_validate(root: Path | None) -> None:
+    """Check governance.yaml and every document's front matter and body."""
+    gov = _load_governance(root)
+    try:
+        handbook_blocks(gov)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from exc
+    published = sum(doc.published for doc in gov.documents)
+    click.echo(
+        f"Valid: {len(gov.documents)} documents in {len(gov.categories)} "
+        f"categories, {published} published"
+    )
+
+
+@governance_group.command("list")
+@_root_option
+@click.option("--json", "as_json", is_flag=True, help="Emit JSON records.")
+def governance_list(root: Path | None, as_json: bool) -> None:
+    """List document metadata (id, status, visibility, implementation)."""
+    gov = _load_governance(root)
+    records = [doc.metadata() for doc in gov.documents]
+    if as_json:
+        click.echo(json.dumps(records, ensure_ascii=False))
+        return
+    for record in records:
+        click.echo(
+            f"{record['id']:<9} {record['status']:<8} {record['visibility']:<11}"
+            f"{record['implementation']:<12} {record['title']}"
+        )
+
+
+@governance_group.command("build")
+@_root_option
+@click.option(
+    "--docx",
+    "docx_path",
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="Write the handbook .docx here.",
+)
+@click.option(
+    "--pdf",
+    "pdf_dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    help="Render a view-only PDF of the .docx into this directory.",
+)
+@click.option(
+    "--bundle",
+    "bundle_dir",
+    type=click.Path(file_okay=False, path_type=Path),
+    help="Write the static website bundle (published documents only).",
+)
+def governance_build(
+    root: Path | None,
+    docx_path: Path | None,
+    pdf_dir: Path | None,
+    bundle_dir: Path | None,
+) -> None:
+    """Build outputs from the text sources."""
+    if not (docx_path or pdf_dir or bundle_dir):
+        raise click.UsageError("choose at least one of --docx, --pdf, --bundle")
+    if pdf_dir and not docx_path:
+        raise click.UsageError("--pdf renders the built .docx; pass --docx too")
+    gov = _load_governance(root)
+    try:
+        if docx_path:
+            click.echo(f"docx: {build_docx(gov, docx_path)}")
+        if pdf_dir:
+            click.echo(f"pdf: {build_pdf(docx_path, pdf_dir)}")
+        if bundle_dir:
+            click.echo(f"bundle: {build_bundle(gov, bundle_dir)}")
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from exc
 
 
 @main.group("catalog")
