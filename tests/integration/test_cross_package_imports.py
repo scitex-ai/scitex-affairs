@@ -13,6 +13,7 @@ CROSS_PACKAGE_IMPORTS = [
     "scitex_dev.cli",
     "scitex_dev.store",
     "scitex_logging",
+    "scitex_msword",
     "scitex_ui",
 ]
 

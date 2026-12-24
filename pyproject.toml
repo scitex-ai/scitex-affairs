@@ -23,6 +23,7 @@ classifiers = [
 dependencies = [
   "click>=8.1",
   "Django>=5.1",
+  "markdown-it-py>=3.0",
   "pandas>=2.2",
   "PyYAML>=6.0",
   "scitex-app>=0.10.0",
@@ -33,8 +34,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+governance = [
+  "scitex-msword>=0.4.1",  # template page setup, styles by name, page breaks, rich tables (scitex-msword#44)
+]
 dev = [
   "build>=1.2",
+  "scitex-msword>=0.4.1",
   "pytest>=8.3",
   "pytest-cov>=6.0",
   "ruff>=0.11",
@@ -48,6 +53,7 @@ docs = [
 ]
 all = [
   "scitex-affairs[dev]",
+  "scitex-msword>=0.4.1",
   "figrecipe>=0.34.4",
   "plotly>=6.0",
 ]
