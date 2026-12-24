@@ -54,27 +54,20 @@ export PATH="$VENV/bin:$PATH"
 
 echo "py=$("$VENV/bin/python" -V) target=$TMPDIR/site"
 
-# Install scitex-affairs + its [all,dev] extras WITH deps into the writable
-# target. Fallback chain so a packaging hiccup in an optional extra doesn't
-# strand CI: [all,dev] → [dev] → bare. uv first (fast resolver), pip as a
-# final safety net.
-uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" -e ".[all,dev]" ||
-    uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" -e ".[dev]" ||
-    uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" -e "." ||
-    pip install --target="$TMPDIR/site" -e ".[dev]"
+# Release tests require the full declared test profile.
+uv pip install --python "$VENV/bin/python" --target="$TMPDIR/site" -e ".[all,dev]"
 
 export PYTHONPATH="$TMPDIR/site:$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 
 # --target installs console scripts under site/bin; e2e tests use that entry point.
 export PATH="$VENV/bin:$TMPDIR/site/bin:$PATH"
 
-# Parallelise with pytest-xdist if available (no-op fallback to plain -q if
-# pytest-xdist isn't in scitex-affairs's [dev] extras). Worker count: use ALL
-# cores (each matrix leg runs on its own dedicated self-hosted node, no
-# co-tenant). Floor 4.
+# Parallelise with pytest-xdist if available. Cap worker use on shared hosts.
 NPROC="$(nproc 2>/dev/null || echo 4)"
 WORKERS=$NPROC
-[ "$WORKERS" -lt 4 ] && WORKERS=4
+if [ "$WORKERS" -gt 4 ]; then
+    WORKERS=4
+fi
 echo "xdist workers=$WORKERS (nproc=$NPROC)"
 
 XDIST_ARGS=()
@@ -89,5 +82,5 @@ fi
 # signals/exit code propagate to the runner step.
 exec nice -n 19 ionice -c 3 \
     python -m pytest tests/ "${XDIST_ARGS[@]}" -q \
-    --cov=src/scitex_affairs --cov-report=xml --cov-report=term \
+    --cov=src/scitex_affairs --cov-report="xml:$TMPDIR/coverage.xml" --cov-report=term \
     -p no:cacheprovider
