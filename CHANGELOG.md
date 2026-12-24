@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- CI: the checks (tests, import, audit, docs) run on GitHub's own machines when the organization
+  variable `CI_CHECKS_RUNS_ON` says so. Releases stay on our runners.
 - Release: pushing a version tag `vX.Y.Z` on a commit already promoted to
   main now publishes to PyPI. The tag must be on main and match the package
   version, and the tests and build must pass before the trusted-publishing
