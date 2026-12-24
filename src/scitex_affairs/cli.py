@@ -132,7 +132,12 @@ def _load_governance(root: Path | None):
 @governance_group.command("validate")
 @_root_option
 def governance_validate(root: Path | None) -> None:
-    """Check governance.yaml and every document's front matter and body."""
+    """Check governance.yaml and every document's front matter and body.
+
+    \b
+    Example:
+      $ scitex-affairs governance validate --root ./governance
+    """
     gov = _load_governance(root)
     try:
         handbook_blocks(gov)
@@ -149,7 +154,12 @@ def governance_validate(root: Path | None) -> None:
 @_root_option
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON records.")
 def governance_list(root: Path | None, as_json: bool) -> None:
-    """List document metadata (id, status, visibility, implementation)."""
+    """List document metadata (id, status, visibility, implementation).
+
+    \b
+    Example:
+      $ scitex-affairs governance list --root ./governance --json
+    """
     gov = _load_governance(root)
     records = [doc.metadata() for doc in gov.documents]
     if as_json:
@@ -182,18 +192,57 @@ def governance_list(root: Path | None, as_json: bool) -> None:
     type=click.Path(file_okay=False, path_type=Path),
     help="Write the static website bundle (published documents only).",
 )
+@click.option(
+    "--dry-run", is_flag=True, help="Validate and list the outputs without writing."
+)
+@click.option("-y", "--yes", is_flag=True, help="Overwrite outputs that already exist.")
 def governance_build(
     root: Path | None,
     docx_path: Path | None,
     pdf_dir: Path | None,
     bundle_dir: Path | None,
+    dry_run: bool,
+    yes: bool,
 ) -> None:
-    """Build outputs from the text sources."""
+    """Build outputs from the text sources.
+
+    Writing to a new path needs no flag; replacing an existing output
+    needs --yes.
+
+    \b
+    Example:
+      $ scitex-affairs governance build --root ./governance \
+          --docx out/handbook.docx --pdf out --bundle out/web
+    """
     if not (docx_path or pdf_dir or bundle_dir):
         raise click.UsageError("choose at least one of --docx, --pdf, --bundle")
     if pdf_dir and not docx_path:
         raise click.UsageError("--pdf renders the built .docx; pass --docx too")
     gov = _load_governance(root)
+    targets = [
+        path
+        for path in (
+            docx_path,
+            pdf_dir / f"{docx_path.stem}.pdf" if pdf_dir and docx_path else None,
+            bundle_dir / "index.json" if bundle_dir else None,
+        )
+        if path is not None
+    ]
+    if dry_run:
+        try:
+            handbook_blocks(gov)
+        except ConfigError as exc:
+            raise click.ClickException(str(exc)) from exc
+        click.echo(f"DRY RUN — {len(gov.documents)} documents valid; would write:")
+        for path in targets:
+            state = "replace" if path.exists() else "new"
+            click.echo(f"  {path} ({state})")
+        return
+    existing = [str(path) for path in targets if path.exists()]
+    if existing and not yes:
+        raise click.ClickException(
+            "refusing to overwrite without --yes/-y: " + ", ".join(existing)
+        )
     try:
         if docx_path:
             click.echo(f"docx: {build_docx(gov, docx_path)}")

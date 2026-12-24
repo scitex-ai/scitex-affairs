@@ -32,11 +32,8 @@ def test_module_cli_validates_example_configuration():
     assert completed.returncode == 0, completed.stderr
 
 
-@pytest.mark.smoke
-def test_governance_list_uses_scitex_user_directory(tmp_path):
-    """The CLI reads governance text files from the SciTeX user root."""
-    # Arrange
-    governance = tmp_path / "scitex" / "affairs" / "governance"
+def _write_governance(governance: Path) -> Path:
+    """Write a one-document governance source tree under ``governance``."""
     (governance / "policies").mkdir(parents=True)
     (governance / "governance.yaml").write_text(
         "schema_version: 1\n"
@@ -58,6 +55,14 @@ def test_governance_list_uses_scitex_user_directory(tmp_path):
         "## Article 1\n\nText.\n",
         encoding="utf-8",
     )
+    return governance
+
+
+@pytest.mark.smoke
+def test_governance_list_uses_scitex_user_directory(tmp_path):
+    """The CLI reads governance text files from the SciTeX user root."""
+    # Arrange
+    _write_governance(tmp_path / "scitex" / "affairs" / "governance")
     env = dict(os.environ, SCITEX_DIR=str(tmp_path / "scitex"))
     command = [sys.executable, "-m", "scitex_affairs", "governance", "list", "--json"]
     # Act
@@ -66,3 +71,59 @@ def test_governance_list_uses_scitex_user_directory(tmp_path):
     )
     # Assert
     assert [r["id"] for r in json.loads(completed.stdout)] == ["QMS-001"]
+
+
+def _build(root: Path, *extra: str) -> subprocess.CompletedProcess:
+    command = [sys.executable, "-m", "scitex_affairs", "governance", "build"]
+    command += ["--root", str(root), *extra]
+    return subprocess.run(command, check=False, capture_output=True, text=True)
+
+
+@pytest.mark.smoke
+def test_governance_build_dry_run_writes_nothing(tmp_path):
+    """--dry-run validates and lists outputs without writing them."""
+    # Arrange
+    root = _write_governance(tmp_path / "gov")
+    out = tmp_path / "web"
+    # Act
+    _build(root, "--bundle", str(out), "--dry-run")
+    # Assert
+    assert not out.exists()
+
+
+@pytest.mark.smoke
+def test_governance_build_dry_run_lists_new_output(tmp_path):
+    """--dry-run names each output and whether it is new."""
+    # Arrange
+    root = _write_governance(tmp_path / "gov")
+    out = tmp_path / "web"
+    # Act
+    completed = _build(root, "--bundle", str(out), "--dry-run")
+    # Assert
+    assert f"{out / 'index.json'} (new)" in completed.stdout
+
+
+@pytest.mark.smoke
+def test_governance_build_refuses_to_replace_without_yes(tmp_path):
+    """Replacing an existing output needs --yes."""
+    # Arrange
+    root = _write_governance(tmp_path / "gov")
+    out = tmp_path / "web"
+    _build(root, "--bundle", str(out))
+    # Act
+    completed = _build(root, "--bundle", str(out))
+    # Assert
+    assert completed.returncode != 0 and "--yes" in completed.stderr
+
+
+@pytest.mark.smoke
+def test_governance_build_replaces_with_yes(tmp_path):
+    """--yes replaces an existing output."""
+    # Arrange
+    root = _write_governance(tmp_path / "gov")
+    out = tmp_path / "web"
+    _build(root, "--bundle", str(out))
+    # Act
+    completed = _build(root, "--bundle", str(out), "--yes")
+    # Assert
+    assert completed.returncode == 0
