@@ -83,6 +83,28 @@ customers or subscriptions are `stock` measures; projects and usage totals are
 `flow` measures. The engine integrates daily values into monthly results
 before fiscal-quarter or fiscal-year aggregation.
 
+## Governance Documents as Text
+
+Keep each policy as a Markdown file with YAML front matter (id, title,
+category, version, status, visibility, owner, review cycle, implementation
+status, approval and effective dates). A `governance.yaml` next to them sets
+the categories, labels and Word styles. The package holds no organization
+content; it reads `--root`, or `.scitex/affairs/governance` in the current
+project, then `$SCITEX_DIR/affairs/governance`.
+
+```bash
+scitex-affairs governance validate
+scitex-affairs governance list --json
+scitex-affairs governance build --docx out/handbook.docx --pdf out --bundle out/web
+```
+
+- `--docx` assembles the handbook with scitex-msword
+  (`pip install 'scitex-affairs[governance]'`), optionally on a styled template.
+- `--pdf` renders the built `.docx` with headless LibreOffice, for viewing only.
+- `--bundle` writes a static directory (`index.json` plus one Markdown file per
+  document that is both `active` and `public`). A website reads these files
+  directly and needs no dependency on this package.
+
 ## Prices in Another Currency
 
 A price can be set in its own currency (the SciTeX price list is in USD) while plans and accounts stay in the config's `currency`. Amounts are converted at a live rate fetched from the declared reference source:
@@ -131,6 +153,8 @@ The skill includes reusable procurement screening, business contest preparation,
 and presentation revision workflows. Company qualifications, templates, private
 feedback, financial records, and submission evidence stay in the user's private
 workspace. The package contains methods and tools, not an applicant profile.
+
+The procurement workflow includes [55 lessons](src/scitex_affairs/_skills/scitex-affairs/references/procurement/lessons.md) and [nine cues for reviewing AI-use conditions](src/scitex_affairs/_skills/scitex-affairs/references/procurement/ai-use-check.md) in Japanese.
 
 ## PostgreSQL Actuals
 

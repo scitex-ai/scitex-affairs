@@ -17,6 +17,10 @@ performance deadlines separate, with source URL and evidence. Preserve date-only
 values without inventing a time. An index deadline or listing end date is not
 proof of the participation deadline. Record retrieval failures and unknowns.
 
+Use the [55 procurement lessons](procurement/lessons.md) throughout the workflow
+and the [AI-use conditions checklist](procurement/ai-use-check.md) when
+reviewing documents and recording commitments. Both references are in Japanese.
+
 Apply [eligibility and delivery gates](procurement/gates.md) before ranking.
 Separate corporate contract experience from individual research experience.
 A common government qualification does not prove an institution accepts it;

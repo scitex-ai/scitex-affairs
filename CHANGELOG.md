@@ -6,12 +6,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Release: pushing a version tag `vX.Y.Z` on a commit already promoted to
-  main now publishes to PyPI. The tag must be on main and match the package
-  version, and the tests and build must pass before the trusted-publishing
-  (OIDC, `pypi` environment) job runs. A separate manual dispatch is no
-  longer required; a dispatch from main with `publish` set re-runs the
-  release of an existing tag, and `publish` unset still only qualifies.
+- CI: the checks (tests, import, audit, docs) run on GitHub's own machines when the organization
+  variable `CI_CHECKS_RUNS_ON` says so.
+
+## [0.3.0] - 2026-12-31
+
+- Add 55 Japanese public procurement lessons and nine cues for reviewing AI-use conditions.
+- Use the shared SciTeX release workflow on GitHub-hosted runners. It verifies the
+  merged pull request and its checks, then builds, inspects, and tests installation
+  of the distributions before publishing. Dispatch from `main` with `tag` to retry
+  an existing tag that has yet to publish.
 
 ## [0.2.1] - 2026-12-09
 
