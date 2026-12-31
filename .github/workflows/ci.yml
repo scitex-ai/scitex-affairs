@@ -58,12 +58,13 @@ concurrency:
 #
 # WHERE THE CHECKS RUN: the organization variable CI_CHECKS_RUNS_ON, set only for
 # public repositories, names GitHub's own machines (the operator, 25 December 2026).
-# Without it they follow CI_RUNS_ON, our pool. Releases keep CI_RUNS_ON.
+# Without it they follow CI_RUNS_ON, our pool.
 jobs:
   pytest-matrix:
     uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@8c646081e9f1352077d3d8674052cce7ec75a1b7
     with:
       runs_on: ${{ vars.CI_CHECKS_RUNS_ON || vars.CI_RUNS_ON || '["ubuntu-latest"]' }}
+      pre_test_command: echo RUN_E2E=1 >> "$GITHUB_ENV"
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
