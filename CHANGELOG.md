@@ -15,6 +15,10 @@ follow [Semantic Versioning](https://semver.org/).
   longer required; a dispatch from main with `publish` set re-runs the
   release of an existing tag, and `publish` unset still only qualifies.
 
+## [0.3.0] - 2026-12-31
+
+- Add 55 Japanese public procurement lessons and nine cues for reviewing AI-use conditions.
+
 ## [0.2.1] - 2026-12-09
 
 ### Added

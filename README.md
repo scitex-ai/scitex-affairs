@@ -154,6 +154,8 @@ and presentation revision workflows. Company qualifications, templates, private
 feedback, financial records, and submission evidence stay in the user's private
 workspace. The package contains methods and tools, not an applicant profile.
 
+The procurement workflow includes [55 lessons](src/scitex_affairs/_skills/scitex-affairs/references/procurement/lessons.md) and [nine cues for reviewing AI-use conditions](src/scitex_affairs/_skills/scitex-affairs/references/procurement/ai-use-check.md) in Japanese.
+
 ## PostgreSQL Actuals
 
 `scitex_affairs.actuals` registers the `affairs_actuals` plugin with
